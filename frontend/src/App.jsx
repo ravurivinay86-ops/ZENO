@@ -1,4 +1,5 @@
-﻿import NeuralCore from "./NeuralCore";
+import { apiUrl } from "./api";
+import NeuralCore from "./NeuralCore";
 import AgentHome from "./AgentHome";
 import ModuleWorkspace from "./ModuleWorkspace";
 import { useState, useRef, useEffect } from "react";
@@ -40,7 +41,7 @@ export default function App() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/chat", {
+      const response = await fetch(apiUrl("/api/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

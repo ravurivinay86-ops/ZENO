@@ -1,10 +1,11 @@
-﻿import { useEffect, useState } from "react";
+import { API_BASE } from "./api";
+import { useEffect, useState } from "react";
 import {
   Database, Search, RefreshCw, Trash2,
   Eye, BrainCircuit, Clock, Activity, ArrowLeft
 } from "lucide-react";
 
-const API = "http://127.0.0.1:8000";
+const API = API_BASE;
 
 export default function ScientificMemory() {
   const [records, setRecords] = useState([]);

@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+import { apiUrl } from "./api";
+import { useState } from "react";
 import {
   BrainCircuit, Send, LoaderCircle, FlaskConical,
   Atom, Search, ShieldCheck, Sparkles, CheckCircle2,
@@ -43,7 +44,7 @@ export default function NeuralCore() {
     }, 1100);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/neural/think", {
+      const response = await fetch(apiUrl("/api/neural/think"), {
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({objective})

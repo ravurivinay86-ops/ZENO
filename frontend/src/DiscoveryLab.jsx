@@ -1,3 +1,4 @@
+import { API_BASE } from "./api";
 import { useState } from "react";
 import {
   FlaskConical,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 
-const API = "http://127.0.0.1:8000";
+const API = API_BASE;
 
 export default function DiscoveryLab() {
   const [question, setQuestion] = useState("");

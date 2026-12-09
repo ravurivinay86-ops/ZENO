@@ -1,4 +1,5 @@
-﻿import ScientificMemory from "./ScientificMemory";
+import { apiUrl } from "./api";
+import ScientificMemory from "./ScientificMemory";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
@@ -25,7 +26,7 @@ function QuantumLab() {
     let active = true;
     const check = async () => {
       try {
-        const response = await fetch("http://127.0.0.1:8000/api/health");
+        const response = await fetch(apiUrl("/api/health"));
         if (active) setBackendOnline(response.ok);
       } catch {
         if (active) setBackendOnline(false);
@@ -52,7 +53,7 @@ function QuantumLab() {
     setStage("transmitting");
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/quantum/bb84", {
+      const response = await fetch(apiUrl("/api/quantum/bb84"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bits: Number(bits), eve })
@@ -246,7 +247,7 @@ function ExperimentSimulator() {
     setResult(null);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/experiments/simulate", {
+      const response = await fetch(apiUrl("/api/experiments/simulate"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -379,7 +380,7 @@ function ResearchSearch() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/research/search",
+        apiUrl("/api/research/search"),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -612,7 +613,7 @@ function VerificationCentre() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/memory/latest");
+      const response = await fetch(apiUrl("/api/memory/latest"));
       if (!response.ok) throw new Error("Could not load scientific memory.");
       const data = await response.json();
       setRecords(getZenoRecords(data));
@@ -709,8 +710,8 @@ function IntelligenceReports() {
     setError("");
     try {
       const [memoryResponse, statsResponse] = await Promise.all([
-        fetch("http://127.0.0.1:8000/api/memory/latest"),
-        fetch("http://127.0.0.1:8000/api/memory/stats")
+        fetch(apiUrl("/api/memory/latest")),
+        fetch(apiUrl("/api/memory/stats"))
       ]);
       if (!memoryResponse.ok) throw new Error("Unable to load saved reports.");
       const data = await memoryResponse.json();
@@ -835,7 +836,7 @@ function ZenoCouncil() {
           j === i ? {...a,status:"THINKING"} : a
         ));
 
-        const response = await fetch("http://127.0.0.1:8000/api/chat", {
+        const response = await fetch(apiUrl("/api/chat"), {
           method:"POST",
           headers:{"Content-Type":"application/json"},
           body:JSON.stringify({
