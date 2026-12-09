@@ -36,8 +36,10 @@ Do not reveal private chain-of-thought.
         for item in (history or [])[-12:]:
             if not isinstance(item, dict):
                 continue
+
             role = item.get("role")
             content = item.get("content")
+
             if role in ("user", "assistant") and isinstance(content, str):
                 messages.append({
                     "role": role,
@@ -56,9 +58,16 @@ Do not reveal private chain-of-thought.
         if not answer:
             raise RuntimeError("The AI returned an empty response.")
 
+        manager = self.ai.manager
+        model_name = (
+            f"Gemini / {manager.gemini_model}"
+            if manager.provider == "gemini"
+            else "LM Studio / Qwen3"
+        )
+
         return {
             "response": answer,
             "mode": mode,
-            "model": "LM Studio / Qwen3",
+            "model": model_name,
             "conversation_context": len(messages) - 2
         }
