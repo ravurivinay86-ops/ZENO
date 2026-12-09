@@ -94,6 +94,8 @@ class ExperimentEngine:
             results.append({
                 "experiment_id": str(uuid4()),
                 "hypothesis_id": hypothesis.get("id", "UNKNOWN"),
+                "seed": seed,
+                "sample_sizes": {"baseline": len(baseline), "changed": len(changed)},
                 "metric": metric,
                 "baseline_mean": round(baseline_mean, 2),
                 "changed_mean": round(changed_mean, 2),
