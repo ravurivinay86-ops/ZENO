@@ -1,3 +1,4 @@
+﻿import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -316,4 +317,5 @@ def hybrid_research_search(request: WebSearchRequest):
         raise HTTPException(status_code=502, detail=str(error))
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))
+
 
