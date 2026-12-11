@@ -1,7 +1,10 @@
 ﻿from engines.ai_intelligence import ZENOAI
+from memory.memory_recall import MemoryRecall
+from memory.scientific_memory import ScientificMemory
 
 
 class ZENOAgent:
+
     def __init__(self, base_url="http://localhost:1234/v1"):
         self.ai = ZENOAI(base_url)
 
@@ -31,6 +34,28 @@ Do not invent facts, sources or actions.
 Do not reveal private chain-of-thought.
 """
 
+        recalled = []
+        try:
+            recalled = MemoryRecall().recall(message, limit=3) or []
+        except Exception as exc:
+            print(f"Dynamic memory recall unavailable: {exc}")
+
+        if recalled:
+            memory_text = "\n".join(
+                item.get("memory_context", "")
+                for item in recalled
+                if item.get("memory_context")
+            )
+            if memory_text:
+                system_prompt += (
+                    "\n\nRELEVANT LONG-TERM MEMORY:\n"
+                    "Use this as previous context, not as guaranteed truth. "
+                    "Distinguish verified findings from hypotheses and "
+                    "synthetic experiment results. If memory conflicts with "
+                    "current evidence, explain the conflict.\n"
+                    + memory_text[:9000]
+                )
+
         messages = [{"role": "system", "content": system_prompt}]
 
         for item in (history or [])[-12:]:
@@ -58,6 +83,13 @@ Do not reveal private chain-of-thought.
         if not answer:
             raise RuntimeError("The AI returned an empty response.")
 
+        memory_saved = False
+        try:
+            ScientificMemory().save_conversation(message, answer, mode)
+            memory_saved = True
+        except Exception as exc:
+            print(f"Dynamic memory save unavailable: {exc}")
+
         manager = self.ai.manager
         model_name = (
             f"Gemini / {manager.gemini_model}"
@@ -69,5 +101,9 @@ Do not reveal private chain-of-thought.
             "response": answer,
             "mode": mode,
             "model": model_name,
-            "conversation_context": len(messages) - 2
+            "conversation_context": len(messages) - 2,
+            "dynamic_memory": {
+                "recalled": len(recalled),
+                "saved": memory_saved
+            }
         }

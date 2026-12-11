@@ -16,7 +16,8 @@ class MemoryRecall:
 
     def _load_index(self):
         try:
-            return json.loads(self.index_path.read_text(encoding="utf-8"))
+            data = json.loads(self.index_path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
         except (OSError, json.JSONDecodeError):
             return {}
 
@@ -49,6 +50,19 @@ class MemoryRecall:
         }
         return set(re.findall(r"[a-zA-Z0-9]+", text.lower())) - ignored
 
+    @staticmethod
+    def _memory_context(record):
+        fields = (
+            "memory_type", "question", "answer", "investigation",
+            "hypotheses", "verification", "critic", "experiments"
+        )
+        compact = {key: record[key] for key in fields if key in record}
+
+        try:
+            return json.dumps(compact, ensure_ascii=False, default=str)[:3500]
+        except Exception:
+            return str(record.get("question", ""))[:1000]
+
     def recall(self, question, limit=3):
         if not isinstance(question, str) or not question.strip():
             raise ValueError("Memory search question cannot be empty.")
@@ -63,6 +77,9 @@ class MemoryRecall:
 
             try:
                 record = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(record, dict):
+                    continue
+
                 old_question = record.get("question", "")
                 if not isinstance(old_question, str) or not old_question.strip():
                     continue
@@ -96,15 +113,13 @@ class MemoryRecall:
             self._save_index(index)
 
         except Exception:
-            # Preserve keyword recall when the embedding service is unavailable.
             semantic_available = False
 
         query_words = self._keywords(question)
         matches = []
 
         for key, record, old_question in records:
-            old_words = self._keywords(old_question)
-            common = query_words & old_words
+            common = query_words & self._keywords(old_question)
 
             semantic_score = 0.0
             if semantic_available and key in index:
@@ -118,12 +133,14 @@ class MemoryRecall:
                 matches.append({
                     "task_id": record.get("task_id"),
                     "question": old_question,
+                    "memory_type": record.get("memory_type", "research"),
                     "similarity_score": len(common),
                     "semantic_similarity": round(semantic_score, 4),
                     "similarity_method": (
                         "semantic_and_keyword" if semantic_available
                         else "keyword_fallback"
                     ),
+                    "memory_context": self._memory_context(record),
                     "verification": [
                         {
                             "hypothesis_id": item.get("hypothesis_id"),
@@ -136,18 +153,12 @@ class MemoryRecall:
                     ]
                 })
 
-        if semantic_available:
-            matches.sort(
-                key=lambda item: (
-                    item["semantic_similarity"],
-                    item["similarity_score"]
-                ),
-                reverse=True
-            )
-        else:
-            matches.sort(
-                key=lambda item: item["similarity_score"],
-                reverse=True
-            )
+        matches.sort(
+            key=lambda item: (
+                item["semantic_similarity"],
+                item["similarity_score"]
+            ),
+            reverse=True
+        )
 
         return matches[:max(0, limit)]
