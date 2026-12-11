@@ -3,6 +3,7 @@ import os
 import urllib.request
 import urllib.error
 import urllib.parse
+import time
 
 
 class ModelManager:
@@ -175,9 +176,19 @@ class ModelManager:
              temperature=0.4, max_tokens=1500):
 
         if self.provider == "gemini":
-            return self._gemini_chat(
-                messages, temperature, max_tokens
-            )
+            for attempt in range(3):
+                try:
+                    return self._gemini_chat(
+                        messages, temperature, max_tokens
+                    )
+                except RuntimeError as error:
+                    retryable = any(
+                        f"HTTP {code}:" in str(error)
+                        for code in (429, 500, 502, 503, 504)
+                    )
+                    if not retryable or attempt == 2:
+                        raise
+                    time.sleep(2 ** (attempt + 1))
 
         model = self.resolve_model(role)
         result = self._request("/chat/completions", {
