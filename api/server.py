@@ -1,4 +1,5 @@
-﻿import os
+﻿import base64
+import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -70,7 +71,72 @@ def chat(request: ChatRequest):
     except RuntimeError as error:
         from fastapi import HTTPException
         raise HTTPException(status_code=503, detail=str(error))
+class ImageChatRequest(BaseModel):
+    message: str
+    image_base64: str
+    mime_type: str
 
+
+@app.post("/api/chat/image")
+def chat_image(request: ImageChatRequest):
+    try:
+        message = request.message.strip()
+
+        if not message:
+            raise ValueError("Enter a question about the image.")
+
+        if request.mime_type not in (
+            "image/jpeg", "image/png", "image/webp"
+        ):
+            raise ValueError("Only JPG, PNG and WEBP images are supported.")
+
+        if len(request.image_base64) > 12_000_000:
+            raise ValueError("Image is too large. Maximum size is 8 MB.")
+
+        image_data = base64.b64decode(
+            request.image_base64,
+            validate=True
+        )
+
+        if len(image_data) > 8 * 1024 * 1024:
+            raise ValueError("Image is too large. Maximum size is 8 MB.")
+
+        signatures = {
+            "image/jpeg": image_data.startswith(b"\xff\xd8\xff"),
+            "image/png": image_data.startswith(b"\x89PNG\r\n\x1a\n"),
+            "image/webp": (
+                len(image_data) >= 12
+                and image_data[:4] == b"RIFF"
+                and image_data[8:12] == b"WEBP"
+            )
+        }
+
+        if not signatures[request.mime_type]:
+            raise ValueError("Image content does not match its file format.")
+
+        ai = ZENOAI()
+
+        answer = ai.analyze_image(
+            message,
+            request.image_base64,
+            request.mime_type
+        )
+
+        return {
+            "response": answer,
+            "model": (
+                f"Gemini / {ai.manager.gemini_model}"
+                if ai.manager.provider == "gemini"
+                else "LM Studio / Qwen3-VL"
+            ),
+            "mode": "image"
+        }
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error))
 # ZENO 3099 - Neural Intelligence API
 from pydantic import BaseModel as NeuralBaseModel
 from fastapi import HTTPException as NeuralHTTPException

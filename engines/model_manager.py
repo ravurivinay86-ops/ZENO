@@ -206,29 +206,116 @@ class ModelManager:
             ) from error
 
     def embed(self, texts):
-        # Embeddings remain local. MemoryRecall already has
-        # a keyword fallback when the embedding service is unavailable.
         model = self.resolve_model("embedding")
-
         if isinstance(texts, str):
             texts = [texts]
-
         if not texts or not all(isinstance(item, str) for item in texts):
             raise ValueError("Embedding input must contain text.")
-
-        result = self._request("/embeddings", {
-            "model": model,
-            "input": texts
-        })
-
+        result = self._request(
+            "/embeddings",
+            {"model": model, "input": texts}
+        )
         try:
             return [
                 item["embedding"]
-                for item in sorted(
-                    result["data"], key=lambda x: x["index"]
-                )
+                for item in sorted(result["data"], key=lambda x: x["index"])
             ]
         except (KeyError, TypeError) as error:
+            raise RuntimeError("Invalid embedding response from LM Studio.") from error
+
+    def _gemini_image_chat(
+        self, message, image_base64, mime_type,
+        temperature=0.4, max_tokens=1500
+    ):
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            + urllib.parse.quote(self.gemini_model, safe="-_.")
+            + ":generateContent"
+        )
+        payload = {
+            "contents": [{
+                "role": "user",
+                "parts": [
+                    {"text": message},
+                    {
+                        "inline_data": {
+                            "mime_type": mime_type,
+                            "data": image_base64
+                        }
+                    }
+                ]
+            }],
+            "generationConfig": {
+                "temperature": temperature,
+                "maxOutputTokens": max_tokens
+            }
+        }
+        request = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": self.gemini_api_key
+            },
+            method="POST"
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            details = error.read().decode("utf-8", errors="replace")
             raise RuntimeError(
-                "Invalid embedding response from LM Studio."
+                f"Gemini API HTTP {error.code}: {details[:1500]}"
+            ) from error
+        except urllib.error.URLError as error:
+            raise RuntimeError(f"Cannot connect to Gemini API: {error}") from error
+
+        try:
+            parts = result["candidates"][0]["content"]["parts"]
+            answer = "\n".join(
+                part["text"] for part in parts
+                if isinstance(part, dict) and isinstance(part.get("text"), str)
+            ).strip()
+            if not answer:
+                raise ValueError("Empty Gemini image response.")
+            return answer
+        except (KeyError, IndexError, TypeError) as error:
+            raise RuntimeError(
+                f"Invalid Gemini image response: {str(result)[:1000]}"
+            ) from error
+
+    def chat_with_image(
+        self, message, image_base64, mime_type,
+        temperature=0.4, max_tokens=1500
+    ):
+        if self.provider == "gemini":
+            return self._gemini_image_chat(
+                message, image_base64, mime_type,
+                temperature, max_tokens
+            )
+
+        model = self.resolve_model("reasoning")
+        payload = {
+            "model": model,
+            "messages": [{
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": message},
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:{mime_type};base64,{image_base64}"
+                        }
+                    }
+                ]
+            }],
+            "temperature": temperature,
+            "max_tokens": max_tokens
+        }
+        result = self._request("/chat/completions", payload, timeout=180)
+        try:
+            return result["choices"][0]["message"]["content"].strip()
+        except (KeyError, IndexError, TypeError, AttributeError) as error:
+            raise RuntimeError(
+                "Invalid image response from LM Studio."
             ) from error

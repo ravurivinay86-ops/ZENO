@@ -49,5 +49,12 @@ class ZENOAI:
             {"role": "user", "content": question}
         ], role="coding", max_tokens=2000)
 
+    def analyze_image(self, message, image_base64, mime_type):
+        return self.manager.chat_with_image(
+            message,
+            image_base64,
+            mime_type
+        )
+
     def embed(self, texts):
         return self.manager.embed(texts)

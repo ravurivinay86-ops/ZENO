@@ -5,7 +5,8 @@ import ModuleWorkspace from "./ModuleWorkspace";
 import { useState, useRef, useEffect } from "react";
 import {
   BrainCircuit, Plus, Send, Bot, User, Sparkles,
-  MessageSquare, Settings, Zap, Trash2, Menu
+MessageSquare, Settings, Zap, Trash2, Menu,
+ImagePlus, X
 } from "lucide-react";
 import "./App.css";
 
@@ -18,6 +19,8 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activePage, setActivePage] = useState("home");
   const bottomRef = useRef(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+const fileInputRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -72,7 +75,90 @@ export default function App() {
       setLoading(false);
     }
   }
+function handleImageSelect(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+        setError("Only JPG, PNG and WEBP images are supported.");
+        e.target.value = "";
+        return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+        setError("Image size must be below 8 MB.");
+        e.target.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        const dataUrl = reader.result;
+        setSelectedImage({
+            name: file.name,
+            preview: dataUrl,
+            base64: dataUrl.split(",")[1],
+            mimeType: file.type
+        });
+        setError("");
+    };
+
+    reader.onerror = () => setError("Could not read the selected image.");
+    reader.readAsDataURL(file);
+    e.target.value = "";
+}
+
+async function sendImageMessage() {
+    const message = input.trim() || "Describe this image.";
+    if (!selectedImage || loading) return;
+
+    const imageToSend = selectedImage;
+    const previousMessages = messages;
+    const updatedMessages = [
+        ...previousMessages,
+        { role: "user", content: message, image: imageToSend.preview }
+    ];
+
+    setMessages(updatedMessages);
+    setInput("");
+    setSelectedImage(null);
+    setError("");
+    setLoading(true);
+
+    try {
+        const response = await fetch(apiUrl("/api/chat/image"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message,
+                image_base64: imageToSend.base64,
+                mime_type: imageToSend.mimeType
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.detail || "Image analysis failed.");
+        }
+
+        setMessages([
+            ...updatedMessages,
+            {
+                role: "assistant",
+                content: data.response,
+                model: data.model,
+                mode: "image"
+            }
+        ]);
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+}
   function askFromHome(value) {
     setActivePage("chat");
     sendMessage(undefined, value);
@@ -186,6 +272,9 @@ export default function App() {
                   <div className="message-content">
                     <div className="message-author">{msg.role === "assistant" ? "ZENO" : "YOU"}</div>
                     <div className="message-text">{msg.content}</div>
+              {msg.image && (
+                <img src={msg.image} alt="Uploaded by user" className="chat-uploaded-image" />
+              )}
                     {msg.model && <div className="message-meta">{msg.model} Â· {msg.mode?.toUpperCase()} MODE</div>}
                   </div>
                 </div>
@@ -201,22 +290,49 @@ export default function App() {
 
         <div className="composer-area">
           {error && <div className="error-message">{error}</div>}
-          <form className="composer" onSubmit={sendMessage}>
-            <textarea
+          <form
+  className="composer"
+  onSubmit={(e) => {
+    if (selectedImage) {
+      e.preventDefault();
+      sendImageMessage();
+    } else {
+      sendMessage(e);
+    }
+  }}
+>
+            <input
+    ref={fileInputRef}
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    hidden
+    onChange={handleImageSelect}
+/>
+<textarea
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  sendMessage();
+                  if (selectedImage) { sendImageMessage(); } else { sendMessage(); }
                 }
               }}
               placeholder={mode === "chat" ? "Ask ZENO anything..." : "Describe the task you want ZENO to plan..."}
               rows={2}
             />
             <div className="composer-footer">
+      <button
+        type="button"
+        className="image-upload-button"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={loading}
+        title="Upload an image"
+      >
+        <ImagePlus size={18} />
+        Image
+      </button>
               <span><Sparkles size={13}/> Powered by local AI</span>
-              <button type="submit" disabled={!input.trim() || loading}>
+              <button type="submit" disabled={(!input.trim() && !selectedImage) || loading}>
                 <Send size={16}/> Send
               </button>
             </div>
@@ -229,7 +345,3 @@ export default function App() {
     </div>
   );
 }
-
-
-
-

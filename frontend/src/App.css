@@ -2742,3 +2742,41 @@ html, body, #root {
   padding-bottom: 100px !important;
   box-sizing: border-box !important;
 }
+
+.image-upload-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  border-radius: 10px;
+  background: rgba(34, 211, 238, 0.08);
+  color: #22d3ee;
+  cursor: pointer;
+}
+.image-upload-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.image-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  border-radius: 12px;
+}
+.image-preview img {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.image-preview span { flex: 1; color: #22d3ee; font-size: 13px; }
+.image-preview button { background: transparent; color: #22d3ee; border: none; cursor: pointer; }
+.chat-uploaded-image {
+  display: block;
+  max-width: 280px;
+  max-height: 250px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 12px;
+}
