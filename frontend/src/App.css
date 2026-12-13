@@ -2943,3 +2943,161 @@ html, body, #root {
   border-color: rgba(255,100,120,.65);
   transform: translateY(-1px);
 }
+
+
+/* ZENO futuristic split welcome screen */
+.zeno-entry {
+  min-height:100vh; min-height:100dvh; width:100%;
+  overflow:hidden; box-sizing:border-box; color:#eafaff;
+  background:
+    radial-gradient(ellipse at 78% 48%,rgba(0,174,225,.13),transparent 38%),
+    linear-gradient(125deg,#050b15 0%,#081525 55%,#06101d 100%);
+  font-family:Inter,system-ui,sans-serif; position:relative;
+}
+.zeno-entry:before {
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.16;
+  background-image:linear-gradient(rgba(60,190,230,.13) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(60,190,230,.13) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(90deg,black,transparent 95%);
+}
+.entry-grid {
+  position:relative; z-index:1; min-height:100vh; min-height:100dvh;
+  max-width:1450px; margin:auto; padding:clamp(25px,5vw,75px);
+  box-sizing:border-box; display:grid;
+  grid-template-columns:minmax(300px,.9fr) minmax(320px,1.1fr);
+  align-items:center; gap:clamp(25px,6vw,100px);
+}
+.entry-panel {max-width:530px;width:100%;padding:20px 0}
+.entry-brand {display:flex;align-items:center;gap:13px;margin-bottom:clamp(55px,9vh,105px)}
+.entry-logo {width:51px;height:51px;display:grid;place-items:center;border-radius:15px;
+  color:#55e5ff;background:rgba(0,200,255,.1);border:1px solid rgba(70,220,255,.4);
+  box-shadow:0 0 25px rgba(0,200,255,.17)}
+.entry-brand b {display:block;font-size:23px;letter-spacing:5px}
+.entry-brand small {display:block;color:#7296aa;font-size:9px;letter-spacing:1.5px;margin-top:4px}
+.entry-kicker {font-size:10px;letter-spacing:2.5px;color:#62dfff;font-weight:800}
+.entry-kicker span,.entry-pulse {display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:#54efbd;box-shadow:0 0 12px #54efbd;margin-right:9px;animation:entryPulse 1.5s infinite}
+.entry-copy h1 {font-size:clamp(37px,5.2vw,67px);line-height:1.04;letter-spacing:-2.8px;margin:22px 0}
+.entry-copy h1 span {color:#50dfff;text-shadow:0 0 28px rgba(40,205,255,.25)}
+.entry-copy p {max-width:430px;color:#91aabc;font-size:15px;line-height:1.8;margin:0}
+.entry-form {margin-top:38px;max-width:440px}
+.entry-form label {display:block;color:#79a3b8;font-size:10px;letter-spacing:2px;font-weight:800;margin-bottom:11px}
+.entry-input-wrap {height:58px;display:flex;align-items:center;gap:12px;padding:0 17px;
+  border:1px solid rgba(82,197,235,.3);border-radius:13px;background:rgba(7,22,37,.82);
+  color:#55dfff;transition:.25s}
+.entry-input-wrap:focus-within {border-color:#4cddff;box-shadow:0 0 22px rgba(0,190,255,.13)}
+.entry-input-wrap input {width:100%;min-width:0;background:transparent;border:0;outline:0;
+  color:#eafaff;font-size:15px}
+.entry-input-wrap input::placeholder {color:#587386}
+.entry-form button {width:100%;height:56px;margin-top:14px;border:0;border-radius:13px;
+  background:linear-gradient(100deg,#12b9dc,#52e4f5);color:#04131e;font-weight:900;
+  letter-spacing:1.4px;font-size:12px;cursor:pointer;transition:.25s}
+.entry-form button span {font-size:20px;margin-left:12px}
+.entry-form button:hover:not(:disabled) {transform:translateY(-2px);box-shadow:0 8px 30px #0bbbd955}
+.entry-form button:disabled {opacity:.45;cursor:not-allowed}
+.entry-footer {margin-top:clamp(45px,8vh,85px);font-size:9px;letter-spacing:1.5px;color:#638397}
+.entry-footer>span:last-child {margin-left:18px}
+.robot-stage {min-height:570px;position:relative;display:grid;place-items:center;isolation:isolate}
+.robot-glow {position:absolute;width:330px;height:330px;border-radius:50%;
+  background:#00bfff;filter:blur(100px);opacity:.13;animation:robotGlow 4s ease-in-out infinite}
+.robot-orbit {position:absolute;width:min(90%,490px);aspect-ratio:1;border:1px solid rgba(62,205,245,.19);
+  border-radius:50%;transform:rotate(-25deg)}
+.orbit-one {animation:orbitSpin 24s linear infinite}
+.orbit-two {width:min(75%,400px);border-style:dashed;opacity:.55;transform:rotate(55deg);
+  animation:orbitSpin 32s linear infinite reverse}
+.robot {position:relative;width:270px;height:390px;display:flex;align-items:center;flex-direction:column;
+  animation:robotFloat 4s ease-in-out infinite;filter:drop-shadow(0 15px 30px rgba(0,180,255,.15))}
+.robot-aerial {height:35px;width:3px;background:#56dfff;position:relative;box-shadow:0 0 10px #38dfff}
+.robot-aerial i {position:absolute;top:-6px;left:-5px;width:13px;height:13px;border-radius:50%;
+  background:#a2f6ff;box-shadow:0 0 18px #22dfff;animation:entryPulse 1.3s infinite}
+.robot-head {position:relative;width:190px;height:135px;border:2px solid #48cdeb;border-radius:48px 48px 38px 38px;
+  background:linear-gradient(145deg,#18364a,#091725 75%);box-shadow:inset 0 0 28px #1ab5d52c,0 0 35px #12c9ef35}
+.robot-face {position:absolute;inset:17px 16px;border-radius:30px;background:linear-gradient(145deg,#071521,#0c2638);
+  border:1px solid #27627a;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:19px}
+.robot-eyes {display:flex;gap:39px}
+.robot-eyes i {width:17px;height:23px;border-radius:8px;background:#67f0ff;
+  box-shadow:0 0 18px #19dfff,0 0 35px #19dfff;animation:robotBlink 5s infinite}
+.robot-mouth {width:35px;height:4px;border-radius:5px;background:#4cdcf6;box-shadow:0 0 12px #28dfff}
+.robot-ear {position:absolute;top:42px;width:13px;height:45px;border:2px solid #48cdeb;background:#0b2334;border-radius:8px}
+.robot-ear.left {left:-13px}.robot-ear.right {right:-13px}
+.robot-neck {width:54px;height:25px;background:#12344a;border-left:2px solid #45cde8;border-right:2px solid #45cde8}
+.robot-body {width:190px;height:160px;position:relative;border:2px solid #3bb9d9;border-radius:35px 35px 27px 27px;
+  background:linear-gradient(145deg,#17384d,#081725 75%);display:flex;align-items:center;flex-direction:column;
+  box-shadow:inset 0 0 35px #15b8d52b,0 0 28px #12c9ef20}
+.robot-core {width:65px;height:65px;margin-top:22px;border-radius:20px;display:grid;place-items:center;
+  color:#7df2ff;border:1px solid #4ad9f2;background:#0a2639;box-shadow:0 0 22px #12c9ef4a;
+  animation:coreBeat 2.5s infinite}
+.robot-chest-line {width:95px;height:2px;margin-top:17px;background:linear-gradient(90deg,transparent,#45dff8,transparent)}
+.robot-body-label {font-size:9px;letter-spacing:5px;color:#70dff4;margin-top:10px}
+.robot-arm {position:absolute;top:195px;width:28px;height:105px;border:2px solid #3cbad9;border-radius:18px;
+  background:linear-gradient(90deg,#102b40,#1c4255);transform-origin:top center}
+.robot-arm.left {left:10px;transform:rotate(12deg)}
+.robot-arm.right {right:10px;transform:rotate(-12deg)}
+.robot-arm i {position:absolute;bottom:-9px;left:4px;width:17px;height:17px;border-radius:6px;background:#1b5268;border:1px solid #50d9ef}
+.robot-base {display:flex;gap:45px;margin-top:-1px}
+.robot-base i {width:28px;height:45px;border:2px solid #3cbad9;border-top:0;border-radius:0 0 12px 12px;
+  background:linear-gradient(#102b40,#0a1927)}
+.robot-caption {position:absolute;bottom:13px;text-align:center;color:#67dff5;font-size:10px;letter-spacing:2px;font-weight:800}
+.robot-caption small {display:block;color:#64899d;font-size:8px;letter-spacing:1.5px;margin-top:8px}
+.caption-dot {display:inline-block;width:6px;height:6px;border-radius:50%;background:#54efbd;margin-right:8px;box-shadow:0 0 9px #54efbd}
+.robot-data {position:absolute;color:#648fa5;font-size:9px;letter-spacing:1.5px;border:1px solid #24516a;
+  border-radius:8px;padding:10px 12px;background:#081827bb}
+.robot-data b {display:block;color:#5de7f6;margin-top:5px}
+.data-one {top:20%;left:0}.data-two {right:0;bottom:24%}
+@keyframes robotFloat {0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes robotBlink {0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes coreBeat {0%,100%{box-shadow:0 0 15px #12c9ef35}50%{box-shadow:0 0 32px #12c9ef99}}
+@keyframes robotGlow {0%,100%{opacity:.1;transform:scale(.9)}50%{opacity:.2;transform:scale(1.12)}}
+@keyframes orbitSpin {to{transform:rotate(335deg)}}
+@keyframes entryPulse {0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:850px) {
+  .entry-grid {grid-template-columns:1fr;gap:0;padding:25px 26px 35px}
+  .entry-panel {max-width:600px;margin:auto;padding:12px 0 0}
+  .entry-brand {margin-bottom:42px}
+  .entry-copy h1 {font-size:clamp(38px,8vw,58px)}
+  .entry-form {margin-top:25px}
+  .entry-footer {margin-top:30px}
+  .robot-stage {min-height:430px;transform:scale(.85);margin-top:-5px}
+  .robot-caption {bottom:0}
+}
+@media(max-width:480px) {
+  .entry-grid {padding:22px 20px 28px}
+  .entry-brand {margin-bottom:38px}
+  .entry-brand small {font-size:8px}
+  .entry-copy p {font-size:13px}
+  .robot-stage {min-height:360px;transform:scale(.72);margin:-20px -35px -25px}
+  .robot-data {font-size:8px;padding:7px}
+  .entry-footer {font-size:8px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .zeno-entry *, .zeno-entry *:before {animation:none!important;transition:none!important}
+}
+
+/* ZENO welcome page scrolling fix */
+.zeno-entry {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.entry-grid {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto !important;
+  align-content: center;
+}
+
+@media (max-width: 850px) {
+  .entry-grid {
+    min-height: 100dvh;
+    align-content: start;
+    padding-bottom: 45px;
+  }
+
+  .robot-stage {
+    margin-bottom: 20px;
+  }
+}
+

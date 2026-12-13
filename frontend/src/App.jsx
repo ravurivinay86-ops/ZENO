@@ -9,9 +9,6 @@ MessageSquare, Settings, Zap, Trash2, Menu, LogOut,
 ImagePlus, X
 } from "lucide-react";
 import "./App.css";
-import AuthScreen from "./AuthScreen";
-import { supabase } from "./supabase";
-
 function ZenoDashboard({ onSignOut }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -260,7 +257,7 @@ async function generateImage() {
         <div className="side-bottom">
           <div className="local-status"><span/> LOCAL AI CONNECTED</div>
           <div className="model-name"><BrainCircuit size={16}/> Qwen3 Â· LM Studio</div>
-          <button className="settings-button" onClick={onSignOut}><LogOut size={16}/> Sign out</button>
+          
           <div className="version-label">ZENO CORE Â· V7.0</div>
         </div>
       </aside>
@@ -420,49 +417,110 @@ async function generateImage() {
   );
 }
 
+
 export default function App() {
-  const [session, setSession] = useState(null);
-  const [checkingSession, setCheckingSession] = useState(true);
+  const [visitorName, setVisitorName] = useState(
+    () => localStorage.getItem("zeno_visitor_name") || ""
+  );
+  const [nameInput, setNameInput] = useState("");
 
-  useEffect(() => {
-    let active = true;
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
-        if (active) {
-          setSession(nextSession);
-          setCheckingSession(false);
-        }
-      }
-    );
-
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) console.error("ZENO session check:", error.message);
-      setSession(data?.session ?? null);
-      setCheckingSession(false);
-    });
-
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  async function handleSignOut() {
-    const { error } = await supabase.auth.signOut();
-    if (error) console.error("ZENO sign out:", error.message);
+  function enterZeno(event) {
+    event.preventDefault();
+    const cleanName = nameInput.trim().replace(/\s+/g, " ");
+    if (!cleanName) return;
+    localStorage.setItem("zeno_visitor_name", cleanName);
+    setVisitorName(cleanName);
   }
 
-  if (checkingSession) {
+  if (!visitorName) {
     return (
-      <div className="auth-screen">
-        <div className="auth-logo"><BrainCircuit size={38}/></div>
+      <div className="zeno-entry">
+        <div className="entry-grid">
+          <section className="entry-panel">
+            <div className="entry-brand">
+              <div className="entry-logo"><BrainCircuit size={27}/></div>
+              <div><b>ZENO</b><small>EXPERIMENTAL DISCOVERY INTELLIGENCE</small></div>
+            </div>
+
+            <div className="entry-copy">
+              <div className="entry-kicker"><span/> AI SYSTEM ONLINE</div>
+              <h1>THE FUTURE<br/>STARTS <span>WITH YOU.</span></h1>
+              <p>Your intelligent discovery space is ready. Enter your name to initialize your ZENO experience.</p>
+            </div>
+
+            <form className="entry-form" onSubmit={enterZeno}>
+              <label htmlFor="zeno-name">IDENTIFY YOURSELF</label>
+              <div className="entry-input-wrap">
+                <User size={19}/>
+                <input
+                  id="zeno-name"
+                  value={nameInput}
+                  onChange={e => setNameInput(e.target.value)}
+                  placeholder="Enter your name"
+                  maxLength={40}
+                  autoComplete="name"
+                  autoFocus
+                />
+              </div>
+              <button type="submit" disabled={!nameInput.trim()}>
+                INITIALIZE ZENO <span>→</span>
+              </button>
+            </form>
+
+            <div className="entry-footer">
+              <span className="entry-pulse"/> SYSTEM READY
+              <span> ZENO CORE · V7.0</span>
+            </div>
+          </section>
+
+          <section className="robot-stage" aria-label="Animated ZENO robot">
+            <div className="robot-orbit orbit-one"/>
+            <div className="robot-orbit orbit-two"/>
+            <div className="robot-glow"/>
+            <div className="robot">
+              <div className="robot-aerial"><i/></div>
+              <div className="robot-head">
+                <div className="robot-ear left"/>
+                <div className="robot-ear right"/>
+                <div className="robot-face">
+                  <div className="robot-eyes"><i/><i/></div>
+                  <div className="robot-mouth"/>
+                </div>
+              </div>
+              <div className="robot-neck"/>
+              <div className="robot-body">
+                <div className="robot-core"><BrainCircuit size={35}/></div>
+                <div className="robot-chest-line"/>
+                <div className="robot-body-label">Z E N O</div>
+              </div>
+              <div className="robot-arm left"><i/></div>
+              <div className="robot-arm right"><i/></div>
+              <div className="robot-base"><i/><i/></div>
+            </div>
+            <div className="robot-caption">
+              <span className="caption-dot"/> ZENO AI COMPANION
+              <small>INTELLIGENCE · DISCOVERY · INNOVATION</small>
+            </div>
+            <div className="robot-data data-one">NEURAL CORE <b>ONLINE</b></div>
+            <div className="robot-data data-two">AI STATUS <b>READY</b></div>
+          </section>
+        </div>
       </div>
     );
   }
 
-  return session
-    ? <ZenoDashboard onSignOut={handleSignOut}/>
-    : <AuthScreen/>;
+  return (
+    <>
+      <ZenoDashboard onSignOut={() => {}} />
+      <div style={{
+        position: "fixed", top: "12px", right: "14px", zIndex: 99999,
+        padding: "8px 13px", borderRadius: "30px",
+        background: "rgba(5,20,35,.92)", border: "1px solid rgba(0,220,255,.4)",
+        color: "#dffaff", fontSize: "13px", pointerEvents: "none",
+        boxShadow: "0 0 18px rgba(0,200,255,.12)"
+      }}>
+        Welcome, {visitorName}
+      </div>
+    </>
+  );
 }
