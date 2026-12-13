@@ -1,9 +1,9 @@
 import { apiUrl } from "./api";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   BrainCircuit, Send, LoaderCircle, FlaskConical,
   Atom, Search, ShieldCheck, Sparkles, CheckCircle2,
-  CircleDot, AlertCircle
+  CircleDot, AlertCircle, ImagePlus, Upload, X
 } from "lucide-react";
 import "./App.css";
 
@@ -29,6 +29,56 @@ export default function NeuralCore() {
   const [error,setError] = useState("");
   const [stage,setStage] = useState(0);
   const [selected,setSelected] = useState("");
+  const imageRef = useRef(null);
+  const [imagePreview,setImagePreview] = useState("");
+  const [imageAnalysis,setImageAnalysis] = useState("");
+  const [imageBusy,setImageBusy] = useState(false);
+
+  async function analyzeImage() {
+    if (!imagePreview || imageBusy) return;
+    setImageBusy(true);
+    setError("");
+    try {
+      const response = await fetch(apiUrl("/api/chat/image"), {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          message: "Describe and analyze this image. Explain visible details and uncertainty.",
+          image_base64: imagePreview.split(",")[1],
+          mime_type: imagePreview.split(";")[0].split(":")[1]
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Image analysis failed.");
+      setImageAnalysis(data.response || "Analysis completed.");
+    } catch (err) {
+      setError(err.message || "Image analysis failed.");
+    } finally {
+      setImageBusy(false);
+    }
+  }
+
+  function chooseImage(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      setError("Choose JPG, PNG or WEBP.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError("Image must be below 8 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImagePreview(String(reader.result));
+      setImageAnalysis("");
+      setError("");
+    };
+    reader.readAsDataURL(file);
+  }
+
 
   async function analyze() {
     if (!objective.trim() || loading) return;
@@ -60,6 +110,7 @@ export default function NeuralCore() {
       setLoading(false);
     }
   }
+
 
   return (
     <main className="neural-page">
@@ -120,16 +171,43 @@ export default function NeuralCore() {
         </div>
 
         <label className="neural-input-label" htmlFor="neural-objective">YOUR OBJECTIVE</label>
-        <textarea
-          id="neural-objective"
-          value={objective}
-          onChange={(e) => {
-            setObjective(e.target.value);
+        <div style={{display:"flex",alignItems:"stretch",gap:"10px"}}>
+          <textarea
+            id="neural-objective"
+            value={objective}
+            onChange={(e) => {
+              setObjective(e.target.value);
+              setSelected("");
+            }}
+            placeholder="Describe a question, problem or idea for ZENO to investigate..."
+            disabled={loading}
+            style={{flex:1,minWidth:0}}
+          />
+          <input ref={imageRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={chooseImage}/>
+          <button type="button" title="Upload image" aria-label="Upload image"
+            onClick={() => imageRef.current?.click()}
+            style={{minWidth:"48px",borderRadius:"12px",border:"1px solid rgba(85,217,255,.35)",background:"rgba(85,217,255,.08)",color:"inherit",display:"grid",placeItems:"center",cursor:"pointer"}}>
+            <ImagePlus size={21}/>
+          </button>
+        </div>
+        {imagePreview && <div className="neural-image-preview" style={{marginTop:"12px"}}>
+          <img src={imagePreview} alt="Selected image" style={{maxWidth:"180px",maxHeight:"150px",objectFit:"contain",borderRadius:"10px"}}/>
+          <button type="button" className="neural-image-analyze-btn" onClick={analyzeImage} disabled={imageBusy}>
+            {imageBusy ? <LoaderCircle className="spin"/> : <Sparkles/>}
+            {imageBusy ? "Analyzing..." : "Analyze image"}
+          </button>
+          <button type="button" className="neural-image-remove-btn" onClick={() => {setImagePreview("");setImageAnalysis("");setError("");}}>
+            <X size={16}/> Remove
+          </button>
+        </div>}
+        {imageAnalysis && <article className="neural-image-result">
+          <h3>ZENO Image Analysis</h3>
+          <p>{imageAnalysis}</p>
+          <button type="button" onClick={() => {
+            setObjective("Investigate these image findings: " + imageAnalysis);
             setSelected("");
-          }}
-          placeholder="Describe a question, problem or idea for ZENO to investigate..."
-          disabled={loading}
-        />
+          }}>Use findings in Neural Core</button>
+        </article>}
         <div className="neural-compose-footer">
           <span>{objective.length} characters</span>
           <button className="neural-analyze-btn" onClick={analyze} disabled={loading || !objective.trim()}>

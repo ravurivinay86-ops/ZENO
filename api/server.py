@@ -383,5 +383,22 @@ def hybrid_research_search(request: WebSearchRequest):
         raise HTTPException(status_code=502, detail=str(error))
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))
+from engines.image_engine import ImageEngine
 
+class ImageGenerateRequest(BaseModel):
+    prompt: str
+    aspect_ratio: str = "1:1"
+
+@app.post("/api/generate-image")
+def generate_image(request: ImageGenerateRequest):
+    try:
+        engine = ImageEngine()
+        return engine.generate(
+            request.prompt,
+            request.aspect_ratio
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error))
 

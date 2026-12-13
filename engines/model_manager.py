@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+
+load_dotenv()
 import json
 import os
 import urllib.request
@@ -12,6 +15,9 @@ class ModelManager:
         self.gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.gemini_model = os.getenv(
             "GEMINI_MODEL", "gemini-3.8-flash"
+        )
+        self.gemini_image_model = os.getenv(
+            "GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image"
         )
         self.provider = "gemini" if self.gemini_api_key else "lm_studio"
 
@@ -182,13 +188,21 @@ class ModelManager:
                         messages, temperature, max_tokens
                     )
                 except RuntimeError as error:
-                    retryable = any(
-                        f"HTTP {code}:" in str(error)
-                        for code in (429, 500, 502, 503, 504)
+                    message = str(error)
+                    retryable = (
+                        any(f"HTTP {code}:" in message
+                            for code in (429, 500, 502, 503, 504))
+                        or "Cannot connect to Gemini API" in message
                     )
-                    if not retryable or attempt == 2:
+                    if not retryable:
                         raise
-                    time.sleep(2 ** (attempt + 1))
+                    if attempt < 2:
+                        print(f"Gemini unavailable. Retry {attempt + 1}/2...")
+                        time.sleep(2 ** attempt)
+                    else:
+                        print("Gemini unavailable. Falling back to LM Studio.")
+                        self.provider = "lm_studio"
+                        break
 
         model = self.resolve_model(role)
         result = self._request("/chat/completions", {
@@ -289,10 +303,28 @@ class ModelManager:
         temperature=0.4, max_tokens=1500
     ):
         if self.provider == "gemini":
-            return self._gemini_image_chat(
-                message, image_base64, mime_type,
-                temperature, max_tokens
-            )
+            for attempt in range(3):
+                try:
+                    return self._gemini_image_chat(
+                        message, image_base64, mime_type,
+                        temperature, max_tokens
+                    )
+                except RuntimeError as error:
+                    message_text = str(error)
+                    retryable = (
+                        any(f"HTTP {code}:" in message_text
+                            for code in (429, 500, 502, 503, 504))
+                        or "Cannot connect to Gemini API" in message_text
+                    )
+                    if not retryable:
+                        raise
+                    if attempt < 2:
+                        print(f"Gemini image service unavailable. Retry {attempt + 1}/2...")
+                        time.sleep(2 ** attempt)
+                    else:
+                        print("Gemini image service unavailable. Falling back to LM Studio.")
+                        self.provider = "lm_studio"
+                        break
 
         model = self.resolve_model("reasoning")
         payload = {
