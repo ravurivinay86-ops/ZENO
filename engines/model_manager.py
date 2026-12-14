@@ -200,7 +200,12 @@ class ModelManager:
                         print(f"Gemini unavailable. Retry {attempt + 1}/2...")
                         time.sleep(2 ** attempt)
                     else:
-                        print("Gemini unavailable. Falling back to LM Studio.")
+                        if os.getenv("RENDER") or os.getenv("RENDER_SERVICE_ID"):
+                            raise RuntimeError(
+                                f"Gemini is unavailable on Render: {message}"
+                            ) from error
+
+                        print("Gemini unavailable. Falling back to local LM Studio.")
                         self.provider = "lm_studio"
                         break
 
