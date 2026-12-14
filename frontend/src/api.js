@@ -1,7 +1,7 @@
-const configuredApiBase = import.meta.env.VITE_API_URL;
+﻿const configuredApiBase = import.meta.env.VITE_API_URL;
 
 export const API_BASE = (
-  configuredApiBase || "http://127.0.0.1:8000"
+  configuredApiBase || "https://zeno-api-70qi.onrender.com"
 ).replace(/\/+$/, "");
 
 export function apiUrl(path) {
