@@ -1,4 +1,4 @@
-﻿import base64
+import base64
 import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,7 +24,8 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         *frontend_origins,
-    ],
+    'https://zeno-pwdf.vercel.app'
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
