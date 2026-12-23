@@ -1,4 +1,4 @@
-﻿import { apiUrl } from "./api";
+import { apiUrl } from "./api";
 import NeuralCore from "./NeuralCore";
 import AgentHome from "./AgentHome";
 import ModuleWorkspace from "./ModuleWorkspace";
@@ -123,6 +123,7 @@ async function sendImageMessage() {
 
     setMessages(updatedMessages);
     setInput("");
+    setSelectedImage(null);
     setError("");
     setLoading(true);
 
@@ -138,7 +139,6 @@ async function sendImageMessage() {
         });
 
         const data = await response.json();
-
         if (!response.ok) {
             throw new Error(data.detail || "Image analysis failed.");
         }
@@ -152,13 +152,8 @@ async function sendImageMessage() {
                 mode: "image"
             }
         ]);
-        setSelectedImage(null);
-
     } catch (err) {
-        setMessages(previousMessages);
-        setSelectedImage(imageToSend);
-        setInput(message);
-        setError(err.message || "Image request failed. Please try again.");
+        setError(err.message);
     } finally {
         setLoading(false);
     }
@@ -261,9 +256,9 @@ async function generateImage() {
 
         <div className="side-bottom">
           <div className="local-status"><span/> LOCAL AI CONNECTED</div>
-          <div className="model-name"><BrainCircuit size={16}/> Qwen3 Ã‚Â· LM Studio</div>
+          <div className="model-name"><BrainCircuit size={16}/> Qwen3 Â· LM Studio</div>
           
-          <div className="version-label">ZENO CORE Ã‚Â· V7.0</div>
+          <div className="version-label">ZENO CORE Â· V7.0</div>
         </div>
       </aside>
 
@@ -341,7 +336,7 @@ async function generateImage() {
                   </a>
                 </div>
               )}
-                    {msg.model && <div className="message-meta">{msg.model} Ã‚Â· {msg.mode?.toUpperCase()} MODE</div>}
+                    {msg.model && <div className="message-meta">{msg.model} Â· {msg.mode?.toUpperCase()} MODE</div>}
                   </div>
                 </div>
               ))}
@@ -468,13 +463,13 @@ export default function App() {
                 />
               </div>
               <button type="submit" disabled={!nameInput.trim()}>
-                INITIALIZE ZENO <span>â†’</span>
+                INITIALIZE ZENO <span>→</span>
               </button>
             </form>
 
             <div className="entry-footer">
               <span className="entry-pulse"/> SYSTEM READY
-              <span> ZENO CORE Â· V7.0</span>
+              <span> ZENO CORE · V7.0</span>
             </div>
           </section>
 
@@ -504,7 +499,7 @@ export default function App() {
             </div>
             <div className="robot-caption">
               <span className="caption-dot"/> ZENO AI COMPANION
-              <small>INTELLIGENCE Â· DISCOVERY Â· INNOVATION</small>
+              <small>INTELLIGENCE · DISCOVERY · INNOVATION</small>
             </div>
             <div className="robot-data data-one">NEURAL CORE <b>ONLINE</b></div>
             <div className="robot-data data-two">AI STATUS <b>READY</b></div>
@@ -529,4 +524,3 @@ export default function App() {
     </>
   );
 }
-
