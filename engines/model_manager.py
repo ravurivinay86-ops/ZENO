@@ -1,4 +1,4 @@
-from dotenv import load_dotenv
+﻿from dotenv import load_dotenv
 
 load_dotenv()
 import json
@@ -27,7 +27,7 @@ class ModelManager:
             "embedding": ["text-embedding-nomic-embed-text-v1.5", "embed"]
         }
 
-    def _request(self, endpoint, payload=None, timeout=180):
+    def _request(self, endpoint, payload=None, timeout=90):
         url = self.base_url + endpoint
         data = None if payload is None else json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(
@@ -107,7 +107,7 @@ class ModelManager:
         )
 
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 result = json.loads(response.read().decode("utf-8"))
 
         except urllib.error.HTTPError as error:
@@ -182,7 +182,7 @@ class ModelManager:
              temperature=0.4, max_tokens=1500):
 
         if self.provider == "gemini":
-            for attempt in range(3):
+            for attempt in range(2):
                 try:
                     return self._gemini_chat(
                         messages, temperature, max_tokens
@@ -196,7 +196,7 @@ class ModelManager:
                     )
                     if not retryable:
                         raise
-                    if attempt < 2:
+                    if attempt < 1:
                         print(f"Gemini unavailable. Retry {attempt + 1}/2...")
                         time.sleep(2 ** attempt)
                     else:
@@ -279,7 +279,7 @@ class ModelManager:
             method="POST"
         )
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 result = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as error:
             details = error.read().decode("utf-8", errors="replace")
@@ -308,7 +308,7 @@ class ModelManager:
         temperature=0.4, max_tokens=1500
     ):
         if self.provider == "gemini":
-            for attempt in range(3):
+            for attempt in range(2):
                 try:
                     return self._gemini_image_chat(
                         message, image_base64, mime_type,
@@ -323,7 +323,7 @@ class ModelManager:
                     )
                     if not retryable:
                         raise
-                    if attempt < 2:
+                    if attempt < 1:
                         print(f"Gemini image service unavailable. Retry {attempt + 1}/2...")
                         time.sleep(2 ** attempt)
                     else:
@@ -349,10 +349,11 @@ class ModelManager:
             "temperature": temperature,
             "max_tokens": max_tokens
         }
-        result = self._request("/chat/completions", payload, timeout=180)
+        result = self._request("/chat/completions", payload, timeout=90)
         try:
             return result["choices"][0]["message"]["content"].strip()
         except (KeyError, IndexError, TypeError, AttributeError) as error:
             raise RuntimeError(
                 "Invalid image response from LM Studio."
             ) from error
+
