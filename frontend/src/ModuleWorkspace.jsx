@@ -1,4 +1,4 @@
-import { apiUrl } from "./api";
+﻿import { apiUrl } from "./api";
 import ScientificMemory from "./ScientificMemory";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -15,7 +15,8 @@ const modules = {
   quantum: ["Quantum Lab", "Explore quantum communication simulations.", Atom, ["BB84 simulation", "Eavesdropping demonstration", "Quantum security"]],
   research: ["Research Search", "Find and organize external research resources.", Search, ["Resource discovery", "Reference collection", "Research summaries"]],
   verification: ["Verification Centre", "Review evidence and experimental conclusions.", ShieldCheck, ["Evidence review", "Consistency checks", "Uncertainty analysis"]],
-  council: ["ZENO COUNCIL", "Five analytical roles challenge a research conclusion.", Activity, ["Discoverer", "Evidence Analyst", "Skeptic", "Verifier", "Judge"]]
+  council: ["ZENO COUNCIL", "Five analytical roles challenge a research conclusion.", Activity, ["Discoverer", "Evidence Analyst", "Skeptic", "Verifier", "Judge"]],
+  "self-improvement": ["Self-Improvement Engine", "Evaluate answers and retain only verified lessons.", ShieldCheck, ["Self-Evaluation", "Weakness Detection", "Improvement Suggestions", "Verification", "Scientific Memory"]],
 };
 
 function QuantumLab() {
@@ -85,7 +86,7 @@ function QuantumLab() {
 
   return (
     <div className="zeno-quantum">
-      <div className="quantum-live-status"><span className={backendOnline ? "online" : "offline"} />{backendOnline ? "BACKEND CONNECTED" : "BACKEND OFFLINE"} · {stage.toUpperCase()}</div>
+      <div className="quantum-live-status"><span className={backendOnline ? "online" : "offline"} />{backendOnline ? "BACKEND CONNECTED" : "BACKEND OFFLINE"} Â· {stage.toUpperCase()}</div>
 <div className="quantum-banner">
         <Atom size={42} />
         <div>
@@ -109,7 +110,7 @@ function QuantumLab() {
   </button>
 </div>
 <div className="quantum-selected-info">
-  <h3>{selectedParty === "alice" ? "Alice — Sender" : "Bob — Receiver"}</h3>
+  <h3>{selectedParty === "alice" ? "Alice â€” Sender" : "Bob â€” Receiver"}</h3>
   <p>{selectedParty === "alice" ? "Alice generates random bits and bases." : "Bob measures incoming quantum states."}</p>
 </div>
 <div className="quantum-controls" style={panel}>
@@ -146,9 +147,9 @@ function QuantumLab() {
 
       {loading && (
         <div className="quantum-progress">
-          <div className={stage === "transmitting" ? "active" : "done"}>01 · Alice transmission</div>
-          <div className={stage === "measuring" ? "active" : ""}>02 · Bob measurement</div>
-          <div>03 · Awaiting simulation result</div>
+          <div className={stage === "transmitting" ? "active" : "done"}>01 Â· Alice transmission</div>
+          <div className={stage === "measuring" ? "active" : ""}>02 Â· Bob measurement</div>
+          <div>03 Â· Awaiting simulation result</div>
         </div>
       )}
 
@@ -535,7 +536,7 @@ function ResearchSearch() {
                   </p>
                   <small style={{ opacity: .5 }}>
                     {item.source || "Web source"}
-                    {item.date ? ` • ${item.date}` : ""}
+                    {item.date ? ` â€¢ ${item.date}` : ""}
                   </small>
                   {item.url && (
                     <div>
@@ -545,7 +546,7 @@ function ResearchSearch() {
                         rel="noopener noreferrer"
                         style={{ color: "#75a5ff", fontSize: 13 }}
                       >
-                        Open original source ↗
+                        Open original source â†—
                       </a>
                     </div>
                   )}
@@ -768,7 +769,7 @@ function IntelligenceReports() {
           <p>Loaded investigations</p><h1>{records.length}</h1>
         </div>
         <div style={{padding:18,border:"1px solid #5555",borderRadius:14}}>
-          <p>Memory statistics</p><h2>{stats ? "Available" : "—"}</h2>
+          <p>Memory statistics</p><h2>{stats ? "Available" : "â€”"}</h2>
         </div>
       </div>
 
@@ -811,11 +812,11 @@ function ZenoCouncil() {
   const [error, setError] = useState("");
 
   const roles = [
-    {name:"Discoverer", icon:"✦", color:"#7c9cff", task:"Propose a testable hypothesis."},
-    {name:"Evidence Analyst", icon:"◈", color:"#40d9c5", task:"Separate evidence, assumptions and missing facts."},
-    {name:"Skeptic", icon:"⌁", color:"#bb91ff", task:"Challenge assumptions and find counterarguments."},
-    {name:"Verifier", icon:"◎", color:"#f5bd69", task:"Check consistency, uncertainty and verification needs."},
-    {name:"Judge", icon:"◆", color:"#55d99b", task:"Give a balanced final assessment."}
+    {name:"Discoverer", icon:"âœ¦", color:"#7c9cff", task:"Propose a testable hypothesis."},
+    {name:"Evidence Analyst", icon:"â—ˆ", color:"#40d9c5", task:"Separate evidence, assumptions and missing facts."},
+    {name:"Skeptic", icon:"âŒ", color:"#bb91ff", task:"Challenge assumptions and find counterarguments."},
+    {name:"Verifier", icon:"â—Ž", color:"#f5bd69", task:"Check consistency, uncertainty and verification needs."},
+    {name:"Judge", icon:"â—†", color:"#55d99b", task:"Give a balanced final assessment."}
   ];
 
   async function runCouncil(e) {
@@ -946,14 +947,14 @@ html:has(.zc-page),body:has(.zc-page),#root:has(.zc-page){height:auto!important;
       </section>
 
       <form className="zc-input-panel zc-top-launcher" onSubmit={runCouncil}>
-        <label>✦ ASK THE ZENO COUNCIL</label>
+        <label>âœ¦ ASK THE ZENO COUNCIL</label>
         <textarea value={question} onChange={e=>setQuestion(e.target.value)}
           placeholder="Enter your research question, hypothesis or problem to investigate..." />
         <button className={"zc-run " + (loading ? "zc-launching" : "")}
           disabled={loading || !question.trim()} type="submit">
-          {loading ? "◌  COUNCIL IN SESSION..." : "✦  LAUNCH COUNCIL INVESTIGATION"}
+          {loading ? "â—Œ  COUNCIL IN SESSION..." : "âœ¦  LAUNCH COUNCIL INVESTIGATION"}
         </button>
-        <span className="zc-muted">Five analytical roles • Sequential AI assessment</span>
+        <span className="zc-muted">Five analytical roles â€¢ Sequential AI assessment</span>
       </form>
 
       <div className="zc-section">
@@ -985,14 +986,14 @@ html:has(.zc-page),body:has(.zc-page),#root:has(.zc-page){height:auto!important;
         <label>Research question for the Council</label>
         <textarea value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Example: Can connection frequency and traffic volume help identify unusual patterns in synthetic network data?" />
         <button className="zc-run" disabled={loading || !question.trim()} type="submit">
-          {loading ? "COUNCIL ANALYZING..." : "✦  CONVENE ZENO COUNCIL"}
+          {loading ? "COUNCIL ANALYZING..." : "âœ¦  CONVENE ZENO COUNCIL"}
         </button>
         {error && <div className="zc-error">{error}</div>}
       </form>
 
       {verdict && <section className="zc-verdict zc-verdict-enter">
         <div className="zc-eyebrow">FINAL ANALYTICAL REVIEW</div>
-        <h2>◆ The Judge's assessment</h2>
+        <h2>â—† The Judge's assessment</h2>
         <p>{verdict}</p>
         <div className="zc-muted">AI-generated assessment, not independent scientific proof. Verify claims against real sources and reproducible experiments.</div>
       </section>}
@@ -1000,7 +1001,73 @@ html:has(.zc-page),body:has(.zc-page),#root:has(.zc-page){height:auto!important;
   );
 }
 
-export default function ModuleWorkspace({ page, onBack }) {
+
+function SelfImprovementDashboard({ report }) {
+  const evaluation = report?.evaluation || {};
+  const dimensions = evaluation.dimensions || evaluation.metrics || {};
+  const weaknessData = report?.weaknesses || report?.weakness_report || report?.weakness_detection;
+  const weaknesses = Array.isArray(weaknessData) ? weaknessData :
+    Array.isArray(weaknessData?.weaknesses) ? weaknessData.weaknesses :
+    Array.isArray(weaknessData?.items) ? weaknessData.items : [];
+  const suggestionData = report?.suggestions || report?.improvement_suggestions;
+  const suggestions = Array.isArray(suggestionData) ? suggestionData :
+    Array.isArray(suggestionData?.suggestions) ? suggestionData.suggestions :
+    Array.isArray(suggestionData?.items) ? suggestionData.items : [];
+
+  const panel = {
+    padding: 18, border: "1px solid var(--border-color, #dbe5ef)",
+    borderRadius: 14, background: "var(--surface, rgba(255,255,255,.75))",
+    minWidth: 0
+  };
+  const label = { fontSize: 12, opacity: .65, marginBottom: 8 };
+  const itemText = item => typeof item === "string" ? item :
+    item?.suggestion || item?.recommendation || item?.description ||
+    item?.message || JSON.stringify(item);
+
+  const cards = [
+    { title: "1. Self-Evaluation", value: evaluation.score != null ? `${evaluation.score}/100` : "Awaiting report",
+      detail: `Factual verification: ${evaluation.factual_verification || "Not independently verified"}` },
+    { title: "2. Weakness Detection", value: `${weaknesses.length} detected`,
+      detail: weaknesses.length ? weaknesses.map(itemText).join(" • ") : "No weakness details available." },
+    { title: "3. Improvement Suggestions", value: `${suggestions.length} suggestions`,
+      detail: suggestions.length ? suggestions.map(itemText).join(" • ") : "Suggestions appear after an answer is evaluated." },
+    { title: "4. Verification", value: report?.verification_required ? "Review required" : "Pending report",
+      detail: "Suggestions are not treated as verified facts automatically." },
+    { title: "5. Scientific Memory", value: report?.memory_status || "Not updated",
+      detail: "Only verified and approved lessons are eligible for long-term memory." }
+  ];
+
+  return (
+    <div style={{ padding: 24, maxWidth: 1100, margin: "auto", height: "calc(100dvh - 170px)", minHeight: 0, overflowY: "auto", boxSizing: "border-box" }}>
+      <div style={{ marginBottom: 22 }}>
+        <div style={{ fontSize: 11, letterSpacing: 2, opacity: .6 }}>ZENO INTELLIGENCE MODULE</div>
+        <h1>Self-Improvement Engine</h1>
+        <p style={{ opacity: .7 }}>Evaluate answers, detect weaknesses, suggest improvements, verify lessons and retain approved knowledge.</p>
+      </div>
+      {!report && <div style={{ ...panel, marginBottom: 16 }}>
+        <b>No analysis report yet</b>
+        <p style={{ opacity: .7 }}>Send a message through AI Conversation. The latest report will appear here when the backend returns it.</p>
+      </div>}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,280px),1fr))", gap: 14 }}>
+        {cards.map(card => <section key={card.title} style={panel}>
+          <div style={label}>{card.title}</div>
+          <h2 style={{ fontSize: 20, margin: "4px 0 10px", overflowWrap: "anywhere" }}>{card.value}</h2>
+          <p style={{ fontSize: 13, lineHeight: 1.6, opacity: .72, overflowWrap: "anywhere" }}>{card.detail}</p>
+        </section>)}
+      </div>
+      {report && <section style={{ ...panel, marginTop: 16 }}>
+        <b>Evaluation dimensions</b>
+        {Object.entries(dimensions).length ? Object.entries(dimensions).map(([name, value]) =>
+          <div key={name} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border-color, #dbe5ef)" }}>
+            <span>{name.replaceAll("_", " ")}</span>
+            <b>{typeof value === "object" ? JSON.stringify(value) : String(value)}</b>
+          </div>) : <p>No dimension breakdown was returned.</p>}
+        <small style={{ opacity: .55 }}>Engine: {report.engine || "ZENO Self-Improvement"} · Version: {report.version || "—"}</small>
+      </section>}
+    </div>
+  );
+}
+export default function ModuleWorkspace({ page, onBack, selfImprovementReport }) {
   const item = modules[page] || modules.memory;
   const [title, description, Icon, features] = item;
 
@@ -1014,7 +1081,9 @@ export default function ModuleWorkspace({ page, onBack }) {
       <motion.button className="module-back" onClick={onBack} whileHover={{ x: -3 }}>
         <ArrowLeft size={16} /> Agent Home
       </motion.button>
-{page === "council" ? (
+{page === "self-improvement" ? (
+  <SelfImprovementDashboard report={selfImprovementReport} />
+) : page === "council" ? (
   <ZenoCouncil />
 ) : page === "experiment" ? (
   <ExperimentSimulator />
@@ -1066,6 +1135,9 @@ export default function ModuleWorkspace({ page, onBack }) {
     </motion.section>
   );
 }
+
+
+
 
 
 

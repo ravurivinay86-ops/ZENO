@@ -18,7 +18,8 @@ const modules = [
   ["research","Research Search","Organize research and references",Search,"RESEARCH"],
   ["verification","Verification Centre","Evaluate evidence and uncertainty",ShieldCheck,"ANALYSIS"],
   ["reports","Intelligence Reports","Create structured research reports",FileText,"REPORTS"],
-  ["council","ZENO COUNCIL","Five analytical roles challenge one conclusion",BrainCircuit,"INTELLIGENCE"]
+  ["council","ZENO COUNCIL","Five analytical roles challenge one conclusion",BrainCircuit,"INTELLIGENCE"],
+  ["self-improvement","Self-Improvement Engine","Evaluate answers and track verified improvements",BrainCircuit,"INTELLIGENCE"]
 ];
 
 export default function AgentHome({ onSelect, onAsk }) {
@@ -183,7 +184,7 @@ export default function AgentHome({ onSelect, onAsk }) {
       <section className="zd-modules">
         <div className="zd-section-heading">
           <div><span className="zd-kicker">YOUR INTELLIGENCE ENVIRONMENT</span><h2>Explore Workspaces</h2></div>
-          <span className="zd-chip">09 MODULES</span>
+          <span className="zd-chip">10 MODULES</span>
         </div>
         <div className="classic-module-grid zd-module-grid">
           {modules.map(([id,name,detail,Icon,tag],i)=>(
@@ -213,5 +214,7 @@ export default function AgentHome({ onSelect, onAsk }) {
     </motion.div>
   );
 }
+
+
 
 
