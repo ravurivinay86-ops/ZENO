@@ -1,4 +1,5 @@
-﻿from engines.ai_intelligence import ZENOAI
+from engines.ai_intelligence import ZENOAI
+from engines.zeno_self_improvement import zeno_self_improvement
 from memory.memory_recall import MemoryRecall
 from memory.scientific_memory import ScientificMemory
 
@@ -56,6 +57,26 @@ Do not reveal private chain-of-thought.
                     + memory_text[:9000]
                 )
 
+        verified_lessons = []
+        try:
+            verified_lessons = zeno_self_improvement.retrieve_lessons(limit=5)
+        except Exception as exc:
+            print(f"Self-improvement memory unavailable: {exc}")
+
+        if verified_lessons:
+            lesson_text = "\n".join(
+                "- " + item["lesson"]
+                for item in verified_lessons
+                if item.get("lesson")
+            )
+            if lesson_text:
+                system_prompt += (
+                    "\n\nAPPROVED SELF-IMPROVEMENT LESSONS:\n"
+                    "Apply these previously approved lessons when relevant. "
+                    "Do not treat them as universal facts.\n"
+                    + lesson_text[:4000]
+                )
+
         messages = [{"role": "system", "content": system_prompt}]
 
         for item in (history or [])[-12:]:
@@ -83,6 +104,14 @@ Do not reveal private chain-of-thought.
         if not answer:
             raise RuntimeError("The AI returned an empty response.")
 
+        self_improvement_report = None
+        try:
+            self_improvement_report = zeno_self_improvement.analyze(
+                message, answer
+            )
+        except Exception as exc:
+            print(f"Self-improvement evaluation unavailable: {exc}")
+
         memory_saved = False
         try:
             ScientificMemory().save_conversation(message, answer, mode)
@@ -105,5 +134,6 @@ Do not reveal private chain-of-thought.
             "dynamic_memory": {
                 "recalled": len(recalled),
                 "saved": memory_saved
-            }
+            },
+            "self_improvement": self_improvement_report
         }
